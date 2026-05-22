@@ -282,8 +282,22 @@ class ShellComplete:
         :param incomplete: Value being completed. May be empty.
         """
         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+        raw_incomplete = incomplete
         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
-        return obj.shell_complete(ctx, incomplete)
+        completions = obj.shell_complete(ctx, incomplete)
+
+        if (
+            isinstance(obj, Option)
+            and "=" in raw_incomplete
+            and _start_of_option(ctx, raw_incomplete)
+        ):
+            name = raw_incomplete.partition("=")[0]
+
+            for item in completions:
+                if item.type == "plain":
+                    item.value = f"{name}={item.value}"
+
+        return completions
 
     def format_completion(self, item: CompletionItem) -> str:
         """Format a completion item into the form recognized by the

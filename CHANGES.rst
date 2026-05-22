@@ -14,6 +14,8 @@ Unreleased
 -   Zsh completion scripts parse correctly on Windows. :issue:`3277`
 -   Shell completion of `Choice` `Enum` values produces a valid completion
     result. :issue:`3015`
+-   Long option value completion preserves the option name when completing the
+    ``--option=value`` form. :issue:`2847`
 
 Version 8.4.0
 -------------
