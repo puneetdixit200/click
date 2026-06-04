@@ -283,8 +283,16 @@ class ShellComplete:
         :param incomplete: Value being completed. May be empty.
         """
         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+        completion_prefix = _resolve_completion_prefix(ctx, args, incomplete)
         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
-        return obj.shell_complete(ctx, incomplete)
+        completions = obj.shell_complete(ctx, incomplete)
+
+        if completion_prefix is not None:
+            for item in completions:
+                if item.type == "plain":
+                    item.value = f"{completion_prefix}{item.value}"
+
+        return completions
 
     def format_completion(self, item: CompletionItem) -> str:
         """Format a completion item into the form recognized by the
@@ -571,6 +579,32 @@ def _is_incomplete_option(ctx: Context, args: list[str], param: Parameter) -> bo
             break
 
     return last_option is not None and last_option in param.opts
+
+
+def _resolve_completion_prefix(
+    ctx: Context, args: list[str], incomplete: str
+) -> str | None:
+    """Return the prefix to add to completions for ``--option=value`` input."""
+    if "--" in args:
+        return None
+
+    if "=" in incomplete and _start_of_option(ctx, incomplete):
+        name, _, _ = incomplete.partition("=")
+    elif incomplete == "=" and args:
+        name = args[-1]
+    else:
+        return None
+
+    for param in ctx.command.get_params(ctx):
+        if (
+            isinstance(param, Option)
+            and not param.is_flag
+            and not param.count
+            and name in param.opts
+        ):
+            return f"{name}="
+
+    return None
 
 
 def _resolve_context(
