@@ -25,6 +25,8 @@ Unreleased
 -   A :class:`Group` with ``invoke_without_command=True`` marks its subcommand as
     optional in the usage help, showing ``[COMMAND]`` instead of ``COMMAND``.
     :issue:`3059` :pr:`3507`
+-   Bash and Zsh shell completion preserve the long option name when completing
+    values entered as ``--option=value``. :issue:`2847`
 
 
 Version 8.4.1
